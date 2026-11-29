@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Barbie Mall</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a0b2e;font-family:'Trebuchet MS',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;top:0;left:0;width:100%;height:100%;display:block}
+.full{position:fixed;top:0;left:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#fff;transition:opacity .6s}
+.hide{opacity:0;pointer-events:none}
+#intro{display:flex;z-index:50;background:radial-gradient(circle at 50% 40%,#ff8fc7,#d6247f 60%,#5a0b3d)}
+.logo{font-size:min(15vw,100px);font-weight:900;line-height:.95;text-shadow:0 4px 0 #a0105a,0 0 30px #ffd1ec;animation:pop 1.4s ease-out both}
+.sub{margin-top:14px;font-size:18px;letter-spacing:4px;animation:pop 2s ease-out both}
+.sp{position:absolute;font-size:34px;animation:tw 1.6s infinite alternate}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes tw{to{transform:scale(1.4) rotate(25deg);opacity:.5}}
+@keyframes bob{to{transform:translateY(-5px)}}
+.bob{animation:bob .45s infinite alternate ease-in-out}
+#loading{z-index:40;background:linear-gradient(#ffb3da,#ff6fae)}
+#loading svg{width:min(62vw,400px);height:auto;border-radius:18px;box-shadow:0 8px 24px rgba(120,0,70,.35)}
+#lbar{width:min(70vw,420px);height:16px;background:rgba(255,255,255,.45);border-radius:10px;margin-top:14px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#fff,#ffe066);border-radius:10px;transition:width .4s}
+#ltxt{margin-top:8px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+#select{z-index:35;background:linear-gradient(#ff9fd0,#a64dff)}
+#select h2{margin:0 0 16px;font-size:26px}
+#select .row{display:flex;gap:18px}
+#select button{width:150px;padding:18px 8px;font-size:20px;font-weight:800;border:4px solid #fff;border-radius:22px;color:#fff;background:#ff4fa3}
+#select button.b{background:#3b82f6}
+#select button span{display:block;font-size:54px}
+#hud{display:none;position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#hud button,#joy{pointer-events:auto}
+#top{position:absolute;top:10px;left:12px;display:flex;gap:8px}
+#top span{background:rgba(255,255,255,.8);border-radius:14px;padding:6px 12px;font-weight:700;color:#c2185b;font-size:14px}
+#topr{position:absolute;top:10px;right:12px;display:flex;gap:8px}
+.rb{width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:rgba(255,79,163,.88);color:#fff;font-size:22px}
+#mini{position:absolute;top:66px;right:12px;width:110px;height:110px;border-radius:50%;border:3px solid #fff;opacity:.92}
+#joy{position:absolute;left:26px;bottom:26px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.7)}
+#knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,79,163,.9);border:2px solid #fff}
+#acts{position:absolute;right:20px;bottom:22px;display:grid;grid-template-columns:repeat(2,70px);gap:10px}
+#acts button{height:70px;border-radius:20px;border:2px solid #fff;background:rgba(255,79,163,.9);color:#fff;font-size:26px;line-height:1;font-weight:700}
+#acts small{display:block;font-size:11px;margin-top:3px}
+#acts button.on{background:#7c3aed}
+#hint{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.5);color:#fff;border-radius:12px;padding:5px 12px;font-size:13px}
+#bubs{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:hidden}
+.bub,.tag{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.bub{background:#fff;color:#4a1d3a;border:2px solid #ff4fa3;border-radius:14px;padding:5px 10px;font-size:13px;font-weight:700;max-width:210px;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.tag{background:rgba(0,0,0,.4);color:#fff;border-radius:8px;padding:1px 7px;font-size:11px}
+#dlg{display:none;position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(46vw,470px);background:rgba(255,255,255,.96);border:3px solid #ff4fa3;border-radius:18px;padding:10px 14px;z-index:8;color:#4a1d3a}
+#dn{font-weight:800;color:#d6247f;font-size:14px}
+#dt{margin:4px 0 8px;font-size:14px}
+#dch{display:flex;flex-wrap:wrap;gap:6px}
+#dch button{flex:1 1 40%;padding:8px;border-radius:12px;border:0;background:#ff4fa3;color:#fff;font-weight:700;font-size:13px}
+#menu{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(40,10,40,.75);z-index:20;align-items:center;justify-content:center;gap:14px}
+#bigmap{border-radius:14px;border:3px solid #fff;max-height:86vh;width:auto}
+#mb{background:#fff;border-radius:16px;padding:12px;max-height:90vh;overflow:auto;color:#4a1d3a;min-width:190px}
+#mb b{display:block;margin:8px 0 4px;color:#d6247f}
+#mb button{margin:2px;padding:8px 10px;border-radius:10px;border:0;background:#ff4fa3;color:#fff;font-weight:700}
+#fade{position:fixed;top:0;left:0;width:100%;height:100%;background:#000;opacity:0;pointer-events:none;z-index:9}
+#toast{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.92);color:#c2185b;font-weight:800;border-radius:16px;padding:8px 18px;opacity:0;transition:opacity .4s;z-index:10;pointer-events:none}
+#err{display:none;position:fixed;bottom:0;left:0;right:0;background:#b00020;color:#fff;font-size:12px;padding:6px;z-index:99}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="bubs"></div>
+
+<div id="hud">
+ <div id="top"><span id="clock">09:00 ☀️</span><span id="zone">Alun-alun</span></div>
+ <div id="topr"><button class="rb" id="bChar">👤</button><button class="rb" id="bMenu">🗺</button></div>
+ <canvas id="mini" width="110" height="110"></canvas>
+ <div id="joy"><div id="knob"></div></div>
+ <div id="acts">
+  <button id="bGreet">💬<small>Sapa</small></button>
+  <button id="bRun">🏃<small>Lari</small></button>
+  <button id="bBike">🏍<small>Motor</small></button>
+  <button id="bSleep">🛏<small>Tidur</small></button>
+ </div>
+ <div id="hint"></div>
+</div>
+
+<div id="dlg"><div id="dn"></div><div id="dt"></div><div id="dch"></div></div>
+<div id="menu"><canvas id="bigmap" width="260" height="260"></canvas>
+ <div id="mb"><b>Pindah ke</b><div id="tp"></div><b>Waktu</b><div id="tm"></div><b>Lainnya</b><div id="ot"></div><button id="mx" style="background:#555;margin-top:10px">Tutup ✖</button></div></div>
+<div id="fade"></div><div id="toast"></div>
+
+<div id="select" class="full">
+ <h2>Pilih karakter</h2>
+ <div class="row"><button id="pickG"><span>👸</span>Barbie</button><button id="pickB" class="b"><span>🧑</span>Cowok</button></div>
+</div>
+
+<div id="loading" class="full">
+ <div style="font-size:30px;font-weight:900;margin-bottom:10px;text-shadow:0 3px 0 #a0105a">Barbie Mall</div>
+ <svg viewBox="0 0 400 230" xmlns="http://www.w3.org/2000/svg">
+  <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd1ec"/><stop offset="1" stop-color="#fff2c9"/></linearGradient></defs>
+  <rect width="400" height="230" fill="url(#sk)"/>
+  <circle cx="345" cy="38" r="24" fill="#ffe27a"/>
+  <path d="M0,170 Q60,130 120,165 T260,160 T400,150 L400,230 L0,230Z" fill="#9be08f"/>
+  <rect y="190" width="400" height="40" fill="#6b6b7a"/>
+  <path d="M20,210 h40 M100,210 h40 M180,210 h40 M260,210 h40 M340,210 h40" stroke="#fff" stroke-width="4"/>
+  <g transform="translate(120,92)"><g class="bob">
+   <ellipse cx="0" cy="12" rx="31" ry="40" fill="#f6d36b"/>
+   <path d="M-30,64 Q-28,32 0,30 Q28,32 30,64Z" fill="#ff4fa3"/>
+   <circle r="26" fill="#ffdcc4"/>
+   <path d="M-27,-2 Q-28,-30 0,-30 Q28,-30 27,-2 Q10,-14 -4,-16 Q-18,-10 -27,-2Z" fill="#f6d36b"/>
+   <path d="M-26,-8 Q0,-36 26,-8" stroke="#ff2e93" stroke-width="5" fill="none"/>
+   <path d="M-14,-2 q5,-7 10,0 M4,-2 q5,-7 10,0" stroke="#4a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <circle cx="-17" cy="9" r="5" fill="#ff9fb3" opacity=".7"/><circle cx="17" cy="9" r="5" fill="#ff9fb3" opacity=".7"/>
+   <path d="M-11,7 Q0,27 11,7Z" fill="#a52a4a"/><path d="M-5,15 Q0,21 5,15Z" fill="#ff7a9a"/>
+   <path d="M20,56 Q42,54 46,36" stroke="#ffdcc4" stroke-width="9" stroke-linecap="round" fill="none"/>
+   <path d="M37,8 L55,8 L52,38 L40,38Z" fill="#ffa63a"/><rect x="35" y="4" width="22" height="5" rx="2" fill="#fff"/>
+   <path d="M50,4 L57,-14" stroke="#e23b3b" stroke-width="3"/><circle cx="46" cy="38" r="5" fill="#ffdcc4"/>
+  </g></g>
+  <g transform="translate(240,92)"><g class="bob" style="animation-delay:.2s">
+   <path d="M-30,64 Q-28,32 0,30 Q28,32 30,64Z" fill="#3b82f6"/>
+   <circle r="26" fill="#f2c9a5"/>
+   <path d="M-27,0 Q-30,-30 0,-31 Q30,-30 27,0 Q18,-14 0,-14 Q-18,-14 -27,0Z" fill="#5b3a22"/>
+   <path d="M-14,-2 q5,-7 10,0 M4,-2 q5,-7 10,0" stroke="#3a2a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+   <circle cx="-17" cy="9" r="5" fill="#ff9fb3" opacity=".6"/><circle cx="17" cy="9" r="5" fill="#ff9fb3" opacity=".6"/>
+   <path d="M-11,7 Q0,27 11,7Z" fill="#8a2a3a"/><path d="M-5,15 Q0,21 5,15Z" fill="#ff7a9a"/>
+   <path d="M20,56 Q42,54 46,36" stroke="#f2c9a5" stroke-width="9" stroke-linecap="round" fill="none"/>
+   <path d="M37,8 L55,8 L52,38 L40,38Z" fill="#ff9f1c"/><rect x="35" y="4" width="22" height="5" rx="2" fill="#fff"/>
+   <path d="M50,4 L57,-14" stroke="#e23b3b" stroke-width="3"/><circle cx="46" cy="38" r="5" fill="#f2c9a5"/>
+  </g></g>
+  <text x="165" y="42" font-size="17" fill="#ff2e93" font-weight="bold">ha ha ha!</text>
+  <path d="M10,150 Q10,128 40,126 L350,126 Q392,128 392,152 L392,178 L10,178Z" fill="#ff5fa8"/>
+  <rect x="10" y="150" width="382" height="7" fill="#ff8fc7"/>
+  <path d="M300,126 L326,86 L338,86 L332,126Z" fill="#bfe9ff" opacity=".85"/>
+  <rect x="380" y="136" width="12" height="10" rx="3" fill="#fff6a8"/>
+  <circle cx="95" cy="180" r="24" fill="#2b2b35"/><circle cx="95" cy="180" r="11" fill="#ddd"/>
+  <circle cx="310" cy="180" r="24" fill="#2b2b35"/><circle cx="310" cy="180" r="11" fill="#ddd"/>
+ </svg>
+ <div id="lbar"><div id="bar"></div></div>
+ <div id="ltxt">Memuat data game…</div>
+</div>
+
+<div id="intro" class="full">
+ <div class="sp" style="left:12%;top:18%">✨</div><div class="sp" style="right:14%;top:24%;animation-delay:.4s">💖</div>
+ <div class="sp" style="left:20%;bottom:16%;animation-delay:.8s">🛍</div><div class="sp" style="right:18%;bottom:20%;animation-delay:.2s">✨</div>
+ <div class="logo">Barbie<br>Mall</div><div class="sub">SIMULATOR 3D</div>
+</div>
+<div id="err"></div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body></html>
